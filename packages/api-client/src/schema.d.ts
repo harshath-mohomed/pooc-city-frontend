@@ -20,10 +20,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AuthController_register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: never;
+    schemas: {
+        RegisterDto: {
+            /** @example Nimal Perera */
+            full_name: string;
+            /** @example nimal@example.com */
+            email: string;
+            /** @example 0771234501 */
+            phone: string;
+            password: string;
+            /** @enum {string} */
+            language?: "en" | "si";
+        };
+    };
     responses: never;
     parameters: never;
     requestBodies: never;
@@ -42,6 +70,28 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterDto"];
+            };
+        };
+        responses: {
+            /** @description The new customer account (without the password). */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
