@@ -1,13 +1,24 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
 import { ApiStatus } from '../ApiStatus';
+import { useAuth } from '../auth/AuthContext';
 import { colors } from '../theme';
 
-// Login screen (placeholder). Real login with the API comes in Sprint 1 and Sprint 6.
+// Login screen. When the login works, the layout switches to the delivery screens by itself.
 export default function Login() {
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async () => {
+    setBusy(true);
+    setError(null);
+    const result = await login(email.trim().toLowerCase(), password);
+    setBusy(false);
+    if (!result.ok) setError(result.message);
+  };
 
   return (
     <View style={styles.screen}>
@@ -18,6 +29,7 @@ export default function Login() {
         style={styles.input}
         placeholder="Email"
         autoCapitalize="none"
+        autoComplete="email"
         keyboardType="email-address"
         value={email}
         onChangeText={setEmail}
@@ -26,11 +38,17 @@ export default function Login() {
         style={styles.input}
         placeholder="Password"
         secureTextEntry
+        autoComplete="password"
         value={password}
         onChangeText={setPassword}
       />
-      <Pressable style={styles.button} onPress={() => router.replace('/deliveries')}>
-        <Text style={styles.buttonText}>Log in</Text>
+      {error && <Text style={styles.error}>{error}</Text>}
+      <Pressable
+        style={[styles.button, busy && styles.buttonBusy]}
+        disabled={busy || !email || !password}
+        onPress={() => void submit()}
+      >
+        <Text style={styles.buttonText}>{busy ? 'Please wait...' : 'Log in'}</Text>
       </Pressable>
       <ApiStatus />
     </View>
@@ -50,6 +68,13 @@ const styles = StyleSheet.create({
     padding: 14,
     fontSize: 16,
   },
+  error: {
+    color: colors.red,
+    backgroundColor: '#FDECEA',
+    borderRadius: 10,
+    padding: 12,
+    overflow: 'hidden',
+  },
   button: {
     backgroundColor: colors.blue,
     borderRadius: 10,
@@ -58,5 +83,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 8,
   },
+  buttonBusy: { opacity: 0.6 },
   buttonText: { color: colors.white, fontSize: 17, fontWeight: '700' },
 });
