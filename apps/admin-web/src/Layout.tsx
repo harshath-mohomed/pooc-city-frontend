@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
+import { useAuth } from './auth/AuthContext';
 import { ApiStatus } from './ApiStatus';
 
 const links = [
@@ -9,6 +10,7 @@ const links = [
 ];
 
 export function Layout() {
+  const { user, logout } = useAuth();
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="flex items-center gap-6 border-b bg-white px-6 py-3">
@@ -26,6 +28,15 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
+        <div className="ml-auto flex items-center gap-3 text-sm">
+          <span className="text-slate-700">{user?.full_name}</span>
+          <button
+            onClick={() => void logout()}
+            className="rounded border border-slate-300 px-3 py-1 text-slate-700 hover:bg-slate-100"
+          >
+            Log out
+          </button>
+        </div>
       </header>
       <main className="mx-auto max-w-5xl space-y-4 p-6">
         <Outlet />
