@@ -180,6 +180,118 @@ export interface paths {
         patch: operations["AdminCategoriesController_update"];
         trace?: never;
     };
+    "/api/v1/admin/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminProductsController_list"];
+        put?: never;
+        post: operations["AdminProductsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminProductsController_get"];
+        put?: never;
+        post?: never;
+        delete: operations["AdminProductsController_hide"];
+        options?: never;
+        head?: never;
+        patch: operations["AdminProductsController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/price": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminProductsController_setPrice"];
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminProductsController_setStock"];
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminProductsController_uploadImage"];
+        delete: operations["AdminProductsController_removeImage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CatalogController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CatalogController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -260,6 +372,19 @@ export interface components {
             /** @description false deactivates the account. */
             is_active?: boolean;
         };
+        CategoryDto: {
+            id: string;
+            name_en: string;
+            name_si: string;
+        };
+        AdminCategoryDto: {
+            id: string;
+            name_en: string;
+            name_si: string;
+            is_active: boolean;
+            /** @description Only in the admin list. */
+            product_count?: number;
+        };
         CreateCategoryDto: {
             /** @example Dairy */
             name_en: string;
@@ -275,6 +400,122 @@ export interface components {
             name_si?: string;
             /** @default true */
             is_active: boolean;
+        };
+        CategoryRefDto: {
+            id: string;
+            name_en: string;
+            name_si: string;
+        };
+        ProductDto: {
+            id: string;
+            category: components["schemas"]["CategoryRefDto"];
+            name_en: string;
+            name_si: string;
+            description_en: string | null;
+            description_si: string | null;
+            image_url: string | null;
+            /** @enum {string} */
+            sale_type: "unit" | "weight";
+            /** @example 325.00 */
+            price: string;
+            stock_qty: number;
+            max_order_qty: number;
+            is_active: boolean;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        PageMetaDto: {
+            page: number;
+            limit: number;
+            total: number;
+        };
+        ProductPageDto: {
+            data: components["schemas"]["ProductDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        CreateProductDto: {
+            category_id: string;
+            /** @example Basmati rice */
+            name_en: string;
+            /** @example බාස්මති සහල් */
+            name_si: string;
+            description_en?: string;
+            description_si?: string;
+            /** @enum {string} */
+            sale_type: "unit" | "weight";
+            /**
+             * @description Rs. per unit, or per kg for weight items.
+             * @example 325.00
+             */
+            price: string;
+            /** @description In stock: units, or grams for weight items. */
+            stock_qty: number;
+            /** @description Largest quantity per order: units, or grams (a multiple of 25) for weight items. */
+            max_order_qty: number;
+            /** @default true */
+            is_active: boolean;
+        };
+        UpdateProductDto: {
+            category_id?: string;
+            /** @example Basmati rice */
+            name_en?: string;
+            /** @example බාස්මති සහල් */
+            name_si?: string;
+            description_en?: string;
+            description_si?: string;
+            /** @enum {string} */
+            sale_type?: "unit" | "weight";
+            /**
+             * @description Rs. per unit, or per kg for weight items.
+             * @example 325.00
+             */
+            price?: string;
+            /** @description In stock: units, or grams for weight items. */
+            stock_qty?: number;
+            /** @description Largest quantity per order: units, or grams (a multiple of 25) for weight items. */
+            max_order_qty?: number;
+            /** @default true */
+            is_active: boolean;
+        };
+        UpdatePriceDto: {
+            /**
+             * @description Rs. per unit, or per kg for weight items.
+             * @example 325.00
+             */
+            price: string;
+        };
+        UpdateStockDto: {
+            /** @description In stock: units, or grams for weight items. */
+            stock_qty: number;
+        };
+        PublicProductDto: {
+            id: string;
+            category: components["schemas"]["CategoryRefDto"];
+            name_en: string;
+            name_si: string;
+            description_en: string | null;
+            description_si: string | null;
+            /** @description A path on this server. Put the API address in front of it. */
+            image_url: string | null;
+            /** @enum {string} */
+            sale_type: "unit" | "weight";
+            /**
+             * @description Rs. per unit, or per kg.
+             * @example 325.00
+             */
+            price: string;
+            /** @enum {string} */
+            stock_status: "in_stock" | "out_of_stock";
+            /** @description The most the customer can order now: units, or grams. */
+            max_quantity: number;
+            /** @description 1 for units, 25 for weight items (grams). */
+            quantity_step: number;
+        };
+        PublicProductPageDto: {
+            data: components["schemas"]["PublicProductDto"][];
+            meta: components["schemas"]["PageMetaDto"];
         };
     };
     responses: never;
@@ -533,7 +774,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CategoryDto"][];
+                };
             };
         };
     };
@@ -550,7 +793,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminCategoryDto"][];
+                };
             };
         };
     };
@@ -571,7 +816,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminCategoryDto"];
+                };
             };
         };
     };
@@ -613,7 +860,275 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
+                content: {
+                    "application/json": components["schemas"]["AdminCategoryDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Search in the English and Sinhala names. */
+                q?: string;
+                category_id?: string;
+                sale_type?: "unit" | "weight";
+                is_active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductPageDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProductDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_hide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The item is hidden, not removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
                 content?: never;
+            };
+        };
+    };
+    AdminProductsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProductDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_setPrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePriceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_setStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStockDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_uploadImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The item, with image_url set to a path on this server. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_removeImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The image is removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CatalogController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Search in the English and Sinhala names. */
+                q?: string;
+                category_id?: string;
+                min_price?: string;
+                max_price?: string;
+                /** @description true hides items that are out of stock. */
+                in_stock?: boolean;
+                sort?: "name" | "price_asc" | "price_desc" | "newest";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProductPageDto"];
+                };
+            };
+        };
+    };
+    CatalogController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProductDto"];
+                };
             };
         };
     };

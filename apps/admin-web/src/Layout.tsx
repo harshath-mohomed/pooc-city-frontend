@@ -38,7 +38,7 @@ export function Layout() {
           </button>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl space-y-4 p-6">
+      <main className="mx-auto max-w-6xl space-y-4 p-6">
         <Outlet />
         <ApiStatus />
       </main>

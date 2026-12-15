@@ -8,6 +8,9 @@ export type RegisterInput = components['schemas']['RegisterDto'];
 
 export type Tokens = { access_token: string; refresh_token: string };
 
+export type Product = components['schemas']['ProductDto'];
+export type AdminCategory = components['schemas']['AdminCategoryDto'];
+
 export interface TokenStore {
   getTokens(): Tokens | null | Promise<Tokens | null>;
   setTokens(tokens: Tokens | null): void | Promise<void>;
