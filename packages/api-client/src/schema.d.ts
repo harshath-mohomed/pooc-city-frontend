@@ -292,6 +292,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CartController_get"];
+        put?: never;
+        post?: never;
+        delete: operations["CartController_clear"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CartController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CartController_merge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["CartController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["CartController_update"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -516,6 +580,59 @@ export interface components {
         PublicProductPageDto: {
             data: components["schemas"]["PublicProductDto"][];
             meta: components["schemas"]["PageMetaDto"];
+        };
+        CartProductDto: {
+            id: string;
+            name_en: string;
+            name_si: string;
+            image_url: string | null;
+            /** @enum {string} */
+            sale_type: "unit" | "weight";
+            /** @description 1 for units, 25 for weight items (grams). */
+            quantity_step: number;
+        };
+        CartItemDto: {
+            id: string;
+            product: components["schemas"]["CartProductDto"];
+            /** @description Units, or grams for weight items. */
+            quantity: number;
+            /**
+             * @description Rs. per unit, or per kg.
+             * @example 325.00
+             */
+            unit_price: string;
+            /** @example 162.50 */
+            line_total: string;
+            /** @description The most the customer can have in the cart now. */
+            max_quantity: number;
+            /**
+             * @description Why this line cannot be ordered right now.
+             * @enum {string|null}
+             */
+            issue: "unavailable" | "out_of_stock" | "exceeds_available" | null;
+        };
+        CartDto: {
+            items: components["schemas"]["CartItemDto"][];
+            /**
+             * @description Only lines without an issue are counted.
+             * @example 650.00
+             */
+            subtotal: string;
+            /** @description Number of lines. */
+            item_count: number;
+            has_issues: boolean;
+        };
+        AddCartItemDto: {
+            product_id: string;
+            /** @description Units, or grams (a multiple of 25) for weight items. */
+            quantity: number;
+        };
+        MergeCartDto: {
+            items: components["schemas"]["AddCartItemDto"][];
+        };
+        UpdateCartItemDto: {
+            /** @description The new quantity. To remove the line, use DELETE. */
+            quantity: number;
         };
     };
     responses: never;
@@ -1128,6 +1245,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicProductDto"];
+                };
+            };
+        };
+    };
+    CartController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartDto"];
+                };
+            };
+        };
+    };
+    CartController_clear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The empty cart. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartDto"];
+                };
+            };
+        };
+    };
+    CartController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddCartItemDto"];
+            };
+        };
+        responses: {
+            /** @description The cart after adding the item. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartDto"];
+                };
+            };
+        };
+    };
+    CartController_merge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeCartDto"];
+            };
+        };
+        responses: {
+            /** @description The cart after adding the guest cart. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartDto"];
+                };
+            };
+        };
+    };
+    CartController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The cart after removing the line. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartDto"];
+                };
+            };
+        };
+    };
+    CartController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCartItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartDto"];
                 };
             };
         };

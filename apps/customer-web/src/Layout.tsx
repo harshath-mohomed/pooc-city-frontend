@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet } from 'react-router';
+import { useState, type FormEvent } from 'react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './auth/AuthContext';
 import { LanguageSwitch } from './LanguageSwitch';
@@ -7,6 +8,9 @@ import { ApiStatus } from './ApiStatus';
 export function Layout() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [text, setText] = useState('');
+
   const links = [
     ['/', t('nav.home')],
     ['/products', t('nav.products')],
@@ -14,10 +18,19 @@ export function Layout() {
     ['/orders', t('nav.orders')],
     ['/account', t('nav.account')],
   ];
+
+  const search = (e: FormEvent) => {
+    e.preventDefault();
+    const q = text.trim();
+    void navigate(q ? `/products?q=${encodeURIComponent(q)}` : '/products');
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="flex items-center gap-6 border-b bg-white px-6 py-3">
-        <span className="text-lg font-extrabold text-blue-700">POOC CITY</span>
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b bg-white px-6 py-3">
+        <Link to="/" className="text-lg font-extrabold text-blue-700">
+          POOC CITY
+        </Link>
         <nav className="flex gap-4 text-sm">
           {links.map(([to, label]) => (
             <NavLink
@@ -32,6 +45,15 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
+        <form onSubmit={search} className="order-last w-full md:order-none md:w-72">
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={t('shop.searchPlaceholder')}
+            aria-label={t('shop.searchPlaceholder')}
+            className="w-full rounded-full border border-slate-300 px-4 py-1.5 text-sm"
+          />
+        </form>
         <div className="ml-auto flex items-center gap-3 text-sm">
           <LanguageSwitch />
           {user ? (
@@ -59,7 +81,7 @@ export function Layout() {
           )}
         </div>
       </header>
-      <main className="mx-auto max-w-5xl space-y-4 p-6">
+      <main className="mx-auto max-w-6xl space-y-4 p-6">
         <Outlet />
         <ApiStatus />
       </main>
