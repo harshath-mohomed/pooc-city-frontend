@@ -4,6 +4,9 @@ import { Layout } from './Layout';
 import { LoginPage } from './LoginPage';
 import { Page } from './Page';
 import { RegisterPage } from './RegisterPage';
+import { HomePage } from './pages/HomePage';
+import { ProductDetailPage } from './pages/ProductDetailPage';
+import { ProductsPage } from './pages/ProductsPage';
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -11,8 +14,9 @@ export const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { path: '/', element: <Page titleKey="nav.home" /> },
-      { path: '/products', element: <Page titleKey="nav.products" /> },
+      { path: '/', element: <HomePage /> },
+      { path: '/products', element: <ProductsPage /> },
+      { path: '/products/:id', element: <ProductDetailPage /> },
       { path: '/cart', element: <Page titleKey="nav.cart" /> },
       {
         // pages that need a login

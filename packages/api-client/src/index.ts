@@ -11,6 +11,9 @@ export type Tokens = { access_token: string; refresh_token: string };
 export type Product = components['schemas']['ProductDto'];
 export type AdminCategory = components['schemas']['AdminCategoryDto'];
 
+export type PublicProduct = components['schemas']['PublicProductDto'];
+export type Category = components['schemas']['CategoryDto'];
+
 export interface TokenStore {
   getTokens(): Tokens | null | Promise<Tokens | null>;
   setTokens(tokens: Tokens | null): void | Promise<void>;
