@@ -249,7 +249,7 @@ export function ProductForm({
               <input
                 required
                 type="number"
-                min={1}
+                min={weight ? 25 : 1}
                 step={weight ? 25 : 1}
                 className={input}
                 value={f.maxOrder}
