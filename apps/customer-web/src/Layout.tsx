@@ -2,19 +2,20 @@ import { useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './auth/AuthContext';
+import { useCart } from './cart/CartContext';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ApiStatus } from './ApiStatus';
 
 export function Layout() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
+  const { cart } = useCart();
   const navigate = useNavigate();
   const [text, setText] = useState('');
 
   const links = [
     ['/', t('nav.home')],
     ['/products', t('nav.products')],
-    ['/cart', t('nav.cart')],
     ['/orders', t('nav.orders')],
     ['/account', t('nav.account')],
   ];
@@ -79,6 +80,13 @@ export function Layout() {
               </Link>
             </>
           )}
+          <Link
+            to="/cart"
+            className="rounded border border-blue-700 px-3 py-1 font-semibold text-blue-700"
+          >
+            {t('nav.cart')}
+            {user && ` (${cart?.item_count ?? 0})`}
+          </Link>
         </div>
       </header>
       <main className="mx-auto max-w-6xl space-y-4 p-6">

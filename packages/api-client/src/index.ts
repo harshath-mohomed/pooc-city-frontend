@@ -14,6 +14,9 @@ export type AdminCategory = components['schemas']['AdminCategoryDto'];
 export type PublicProduct = components['schemas']['PublicProductDto'];
 export type Category = components['schemas']['CategoryDto'];
 
+export type Cart = components['schemas']['CartDto'];
+export type CartItem = components['schemas']['CartItemDto'];
+
 export interface TokenStore {
   getTokens(): Tokens | null | Promise<Tokens | null>;
   setTokens(tokens: Tokens | null): void | Promise<void>;
