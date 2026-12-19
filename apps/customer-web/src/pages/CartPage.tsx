@@ -35,9 +35,18 @@ function Line({
             {src && <img src={src} alt="" className="h-full w-full object-cover" />}
           </div>
           <div>
-            <Link to={`/products/${item.product.id}`} className="font-semibold hover:underline">
-              {pick(item.product.name_en, item.product.name_si)}
-            </Link>
+            {item.issue === 'unavailable' ? (
+              <span className="font-semibold">
+                {pick(item.product.name_en, item.product.name_si)}
+              </span>
+            ) : (
+              <Link
+                to={`/products/${item.product.id}`}
+                className="font-semibold hover:underline"
+              >
+                {pick(item.product.name_en, item.product.name_si)}
+              </Link>
+            )}
             <button
               onClick={onRemove}
               disabled={busy}
@@ -56,7 +65,9 @@ function Line({
         </div>
       </td>
       <td className="px-4 py-4 text-sm">
-        {money(item.unit_price, item.product.sale_type, t('shop.perKg'))}
+        {item.issue === 'unavailable'
+          ? ''
+          : money(item.unit_price, item.product.sale_type, t('shop.perKg'))}
       </td>
       <td className="px-4 py-4">
         <CartStepper
@@ -79,30 +90,6 @@ export function CartPage() {
   const { cart, loading, busy, setQuantity, remove, clear } = useCart();
   const [message, setMessage] = useState<string | null>(null);
 
-  if (!user) {
-    return (
-      <div className="mx-auto max-w-md space-y-4 rounded-xl border bg-white p-8 text-center">
-        <h1 className="text-xl font-bold">{t('cart.loginTitle')}</h1>
-        <p className="text-slate-500">{t('cart.loginText')}</p>
-        <div className="flex justify-center gap-3">
-          <Link
-            to="/login"
-            state={{ from: '/cart' }}
-            className="rounded-lg border border-blue-700 px-5 py-2 font-semibold text-blue-700"
-          >
-            {t('auth.login')}
-          </Link>
-          <Link
-            to="/register"
-            state={{ from: '/cart' }}
-            className="rounded-lg bg-blue-700 px-5 py-2 font-semibold text-white"
-          >
-            {t('auth.register')}
-          </Link>
-        </div>
-      </div>
-    );
-  }
   if (loading || !cart) return <p className="text-slate-500">{t('shop.loading')}</p>;
 
   const change = async (item: CartItem, quantity: number) => {
@@ -154,6 +141,11 @@ export function CartPage() {
         </button>
       </div>
 
+      {!user && (
+        <p className="rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-900">
+          {t('cart.guestNote')}
+        </p>
+      )}
       {message && (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           {message}
@@ -207,14 +199,15 @@ export function CartPage() {
               disabled
               className="w-full rounded-lg bg-blue-700 py-3 font-semibold text-white opacity-50"
             >
-              {t('cart.checkout')}
+              {user ? t('cart.checkout') : t('cart.loginToCheckout')}
             </button>
           ) : (
+            // A visitor is sent to log in first and comes back to checkout.
             <Link
               to="/checkout"
               className="block w-full rounded-lg bg-blue-700 py-3 text-center font-semibold text-white"
             >
-              {t('cart.checkout')}
+              {user ? t('cart.checkout') : t('cart.loginToCheckout')}
             </Link>
           )}
           <Link to="/products" className="block text-center text-sm font-semibold text-blue-700">

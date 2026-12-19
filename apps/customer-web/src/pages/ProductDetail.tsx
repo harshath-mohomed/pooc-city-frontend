@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import type { PublicProduct } from '@pooc/api-client';
-import { useAuth } from '../auth/AuthContext';
 import { useCart } from '../cart/CartContext';
 import { cartMessage } from '../cart/cartMessage';
 import { QuantityPicker } from '../components/QuantityPicker';
@@ -19,9 +18,7 @@ const startQuantity = (p: PublicProduct): number => {
 export function ProductDetail({ product }: { product: PublicProduct }) {
   const { t } = useTranslation();
   const pick = useLocalized();
-  const { user } = useAuth();
   const { add, busy } = useCart();
-  const navigate = useNavigate();
   const [quantity, setQuantity] = useState(() => startQuantity(product));
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -31,13 +28,8 @@ export function ProductDetail({ product }: { product: PublicProduct }) {
   const description = pick(product.description_en ?? '', product.description_si);
 
   const addToCart = async () => {
-    if (!user) {
-      // Logged-out visitors log in first, then come back to this item.
-      void navigate('/login', { state: { from: `/products/${product.id}` } });
-      return;
-    }
     setFeedback(null);
-    const result = await add(product.id, quantity);
+    const result = await add(product, quantity);
     setFeedback(
       result.ok
         ? { ok: true, text: t('cart.added') }
