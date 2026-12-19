@@ -85,7 +85,7 @@ export function Layout() {
             className="rounded border border-blue-700 px-3 py-1 font-semibold text-blue-700"
           >
             {t('nav.cart')}
-            {user && ` (${cart?.item_count ?? 0})`}
+            {` (${cart?.item_count ?? 0})`}
           </Link>
         </div>
       </header>

@@ -85,6 +85,8 @@ export const en = {
     minMissing: 'The minimum order is Rs. 150. Add {{amount}} more.',
     issuesNote: 'Fix the items marked in red to continue.',
     checkout: 'Checkout',
+    loginToCheckout: 'Log in to check out',
+    guestNote: 'Your cart is saved on this device. When you log in, it moves into your account.',
     loginTitle: 'Log in to see your cart',
     loginText: 'Your cart is saved to your account.',
     added: 'Added to your cart.',

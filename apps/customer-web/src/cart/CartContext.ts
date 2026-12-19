@@ -1,22 +1,23 @@
 import { createContext, useContext } from 'react';
-import type { Cart } from '@pooc/api-client';
+import type { Cart, PublicProduct } from '@pooc/api-client';
 
 export type CartFailure = {
   ok: false;
   code?: string;
   message: string;
-  /** The most that can be ordered, when the API says so (units, or grams). */
+  /** The most that can be ordered, when it is known (units, or grams). */
   max?: number;
 };
 export type CartResult = { ok: true } | CartFailure;
 
 export interface CartValue {
-  /** null while loading, and when nobody is logged in. */
+  /** null while loading. For a visitor it is the cart saved on this device. */
   cart: Cart | null;
   loading: boolean;
-  /** "add", or the id of the line being changed. */
+  /** "add", or the id of the line being changed (logged-in customers only). */
   busy: string | null;
-  add(productId: string, quantity: number): Promise<CartResult>;
+  add(product: PublicProduct, quantity: number): Promise<CartResult>;
+  /** itemId is the cart line id. For a visitor it is the product id. */
   setQuantity(itemId: string, quantity: number): Promise<CartResult>;
   remove(itemId: string): Promise<CartResult>;
   clear(): Promise<CartResult>;

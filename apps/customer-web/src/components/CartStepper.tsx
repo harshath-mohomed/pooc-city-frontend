@@ -17,6 +17,7 @@ export function CartStepper({
   onChange: (value: number) => void;
 }) {
   const move = saleType === 'weight' ? 100 : 1;
+  const unavailable = max < step; // sold out or hidden: nothing can be changed
   const button =
     'h-9 w-9 rounded-lg border border-slate-300 bg-white font-semibold disabled:opacity-40';
   return (
@@ -25,8 +26,9 @@ export function CartStepper({
         type="button"
         className={button}
         aria-label="-"
-        disabled={disabled || value <= step}
-        onClick={() => onChange(Math.max(step, value - move))}
+        disabled={disabled || unavailable || value <= step}
+        // when there is more in the cart than is available, one click goes straight to the maximum
+        onClick={() => onChange(Math.max(step, Math.min(max, value - move)))}
       >
         −
       </button>
@@ -37,7 +39,7 @@ export function CartStepper({
         type="button"
         className={button}
         aria-label="+"
-        disabled={disabled || value >= max}
+        disabled={disabled || unavailable || value >= max}
         onClick={() => onChange(Math.min(max, value + move))}
       >
         +
